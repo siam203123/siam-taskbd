@@ -3,73 +3,39 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Siam Task</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f5f2;
- color:#17251d;
-}
-header{
- background:#dff7d5;
- padding:25px 20px;
- border-radius:0 0 25px 25px;
-}
-.balance{
- background:white;
- padding:20px;
- border-radius:18px;
- margin-top:20px;
-}
-.balance h1{color:#20b65b;margin:10px 0}
-.container{padding:20px}
-.card{
- background:white;
- padding:20px;
- border-radius:17px;
- margin:15px 0;
- box-shadow:0 3px 12px #00000008;
-}
-button{
- background:#25b956;
- color:white;
- border:0;
- border-radius:12px;
- padding:12px 20px;
- font-size:15px;
-}
-nav{
- position:fixed;
- bottom:0;
- width:100%;
- background:white;
- display:flex;
- justify-content:space-around;
- padding:14px 3px;
- box-shadow:0 -2px 10px #0001;
-}
-nav button{
- background:white;
- color:#777;
- padding:8px 5px;
-}
-nav button.active{color:#159d55}
-.page{display:none;padding-bottom:85px}
+body{margin:0;background:#f2f7f2;color:#183522;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#16a34a,#86efac);padding:25px 20px 30px;border-radius:0 0 28px 28px;color:white}
+.brand{font-size:22px;font-weight:bold}
+.balance{background:white;color:#183522;margin-top:22px;padding:20px;border-radius:20px}
+.balance h1{color:#16a34a;font-size:34px;margin:10px 0}
+.container{padding:18px;padding-bottom:100px}
+.page{display:none}
 .page.active{display:block}
+.card{background:white;padding:19px;border-radius:18px;margin:14px 0;box-shadow:0 4px 15px #00000008}
+.card h3{margin-top:0}
+button{border:0;background:#16a34a;color:white;padding:12px 18px;border-radius:12px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+nav{position:fixed;bottom:0;width:100%;background:white;display:flex;justify-content:space-around;padding:10px 2px;box-shadow:0 -3px 15px #0001}
+nav button{background:white;color:#777;font-size:12px;padding:7px 5px;line-height:1.7}
+nav button.active{color:#16a34a;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+.small{color:#777;font-size:13px}
 </style>
 </head>
 <body>
 
 <header>
- <div>🌿 Siam Task</div>
+ <div class="brand">🌿 Siam Task</div>
  <div class="balance">
-  <small>আপনার পয়েন্ট (ডেমো)</small>
+  <small>আপনার মোট পয়েন্ট</small>
   <h1 id="balance">0</h1>
-  <small>স্বাগতম! কাজ শুরু করুন।</small>
+  <small id="welcome">স্বাগতম! কাজ শুরু করুন।</small>
  </div>
 </header>
 
@@ -78,50 +44,48 @@ nav button.active{color:#159d55}
 <section id="home" class="page active">
  <h2>আবার স্বাগতম 👋</h2>
  <div class="card">
-  <h3>🎯 একটি লক্ষ্য আবিষ্কার করুন</h3>
-  <p>টাস্ক সম্পন্ন করে পয়েন্ট সংগ্রহ করুন।</p>
+  <h3>🎯 Siam Task-এ স্বাগতম</h3>
+  <p>বিভিন্ন কাজ সম্পন্ন করে পয়েন্ট সংগ্রহ করুন।</p>
   <button onclick="showPage('tasks')">কাজ শুরু করুন</button>
  </div>
  <div class="card">
-  <h3>💰 আপনার পয়েন্ট</h3>
-  <p>বর্তমান পয়েন্ট: <b id="homeBalance">0</b></p>
+  <h3>💰 আপনার ব্যালেন্স</h3>
+  <h2 id="homeBalance">0</h2>
+  <p class="small">পয়েন্ট</p>
  </div>
 </section>
 
 <section id="tasks" class="page">
- <h2>📋 Available Tasks</h2>
+ <h2>📋 টাস্ক</h2>
  <div class="card">
-  <h3>প্রথম টাস্ক</h3>
-  <p>ডেমো টাস্ক সম্পন্ন করুন।</p>
-  <button id="taskBtn" onclick="completeTask()">সম্পন্ন করুন (+10)</button>
+  <h3>নতুন টাস্ক</h3>
+  <p>শীঘ্রই এখানে অ্যাডমিনের প্রকাশ করা টাস্ক দেখানো হবে।</p>
+  <p class="small">টাস্ক অনুমোদনের পর পয়েন্ট দেওয়া হবে।</p>
  </div>
+</section>
+
+<section id="wallet" class="page">
+ <h2>💰 ওয়ালেট</h2>
  <div class="card">
-  <h3>দ্বিতীয় টাস্ক</h3>
-  <p>শীঘ্রই নতুন টাস্ক আসবে।</p>
+  <h3>মোট পয়েন্ট</h3>
+  <h1 id="walletBalance">0</h1>
+  <p class="small">উত্তোলন ব্যবস্থা এখনো চালু হয়নি।</p>
  </div>
 </section>
 
 <section id="invite" class="page">
  <h2>🎁 বন্ধুদের আমন্ত্রণ</h2>
  <div class="card">
-  <p>আপনার বন্ধুদের Siam Task সম্পর্কে জানান।</p>
+  <p>বন্ধুদের Siam Task সম্পর্কে জানান।</p>
   <button onclick="shareApp()">শেয়ার করুন</button>
  </div>
 </section>
 
-<section id="wallet" class="page">
- <h2>💳 Wallet</h2>
- <div class="card">
-  <h3>মোট পয়েন্ট</h3>
-  <h1 id="walletBalance">0</h1>
-  <p>এটি আপাতত পরীক্ষামূলক পয়েন্ট। বাস্তব টাকা নয়।</p>
- </div>
-</section>
-
 <section id="profile" class="page">
- <h2>👤 প্রোফাইল</h2>
+ <h2>👤 আমার প্রোফাইল</h2>
  <div class="card">
-  <p>নাম: <span id="username">Guest</span></p>
+  <p>নাম: <b id="username">Guest</b></p>
+  <p>Telegram ID: <b id="telegramId">Unavailable</b></p>
   <p>অ্যাপ: Siam Task</p>
  </div>
 </section>
@@ -137,38 +101,37 @@ nav button.active{color:#159d55}
 </nav>
 
 <script>
-let tg=window.Telegram.WebApp;
+const tg=window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 
-let points=0;
-let completed=false;
+const SUPABASE_URL="https://iuztkekfulugqxjpidri.supabase.co";
+const SUPABASE_KEY="sb_publishable_7nydHDl6wRzayA2YFLNxWw_OQgC79Po";
 
-if(tg.initDataUnsafe?.user){
- document.getElementById('username').textContent=
- tg.initDataUnsafe.user.first_name || 'User';
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const user=tg.initDataUnsafe?.user;
+
+if(user){
+ document.getElementById('username').textContent=user.first_name||'User';
+ document.getElementById('telegramId').textContent=user.id;
+ document.getElementById('welcome').textContent='স্বাগতম, '+(user.first_name||'User')+'!';
 }
 
 function showPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn) btn.classList.add('active');
-}
-
-function completeTask(){
- if(completed)return;
- completed=true;
- points+=10;
- document.getElementById('balance').textContent=points;
- document.getElementById('homeBalance').textContent=points;
- document.getElementById('walletBalance').textContent=points;
- document.getElementById('taskBtn').textContent='সম্পন্ন হয়েছে ✓';
+ if(btn)btn.classList.add('active');
 }
 
 function shareApp(){
- if(tg.initDataUnsafe?.user){
-  tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/SiamTask2026_bot')+'&text='+encodeURIComponent('Siam Task দেখুন!'));
+ const url='https://t.me/SiamTask2026_bot';
+ if(user){
+  tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Siam Task-এ যোগ দিন!'));
  }else{
   alert('Telegram থেকে অ্যাপটি খুলুন।');
  }
