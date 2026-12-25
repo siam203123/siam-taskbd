@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siam Task</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f2;
+ color:#17251d;
+}
+header{
+ background:#dff7d5;
+ padding:25px 20px;
+ border-radius:0 0 25px 25px;
+}
+.balance{
+ background:white;
+ padding:20px;
+ border-radius:18px;
+ margin-top:20px;
+}
+.balance h1{color:#20b65b;margin:10px 0}
+.container{padding:20px}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:17px;
+ margin:15px 0;
+ box-shadow:0 3px 12px #00000008;
+}
+button{
+ background:#25b956;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:12px 20px;
+ font-size:15px;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:14px 3px;
+ box-shadow:0 -2px 10px #0001;
+}
+nav button{
+ background:white;
+ color:#777;
+ padding:8px 5px;
+}
+nav button.active{color:#159d55}
+.page{display:none;padding-bottom:85px}
+.page.active{display:block}
+</style>
+</head>
+<body>
+
+<header>
+ <div>🌿 Siam Task</div>
+ <div class="balance">
+  <small>আপনার পয়েন্ট (ডেমো)</small>
+  <h1 id="balance">0</h1>
+  <small>স্বাগতম! কাজ শুরু করুন।</small>
+ </div>
+</header>
+
+<div class="container">
+
+<section id="home" class="page active">
+ <h2>আবার স্বাগতম 👋</h2>
+ <div class="card">
+  <h3>🎯 একটি লক্ষ্য আবিষ্কার করুন</h3>
+  <p>টাস্ক সম্পন্ন করে পয়েন্ট সংগ্রহ করুন।</p>
+  <button onclick="showPage('tasks')">কাজ শুরু করুন</button>
+ </div>
+ <div class="card">
+  <h3>💰 আপনার পয়েন্ট</h3>
+  <p>বর্তমান পয়েন্ট: <b id="homeBalance">0</b></p>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <h2>📋 Available Tasks</h2>
+ <div class="card">
+  <h3>প্রথম টাস্ক</h3>
+  <p>ডেমো টাস্ক সম্পন্ন করুন।</p>
+  <button id="taskBtn" onclick="completeTask()">সম্পন্ন করুন (+10)</button>
+ </div>
+ <div class="card">
+  <h3>দ্বিতীয় টাস্ক</h3>
+  <p>শীঘ্রই নতুন টাস্ক আসবে।</p>
+ </div>
+</section>
+
+<section id="invite" class="page">
+ <h2>🎁 বন্ধুদের আমন্ত্রণ</h2>
+ <div class="card">
+  <p>আপনার বন্ধুদের Siam Task সম্পর্কে জানান।</p>
+  <button onclick="shareApp()">শেয়ার করুন</button>
+ </div>
+</section>
+
+<section id="wallet" class="page">
+ <h2>💳 Wallet</h2>
+ <div class="card">
+  <h3>মোট পয়েন্ট</h3>
+  <h1 id="walletBalance">0</h1>
+  <p>এটি আপাতত পরীক্ষামূলক পয়েন্ট। বাস্তব টাকা নয়।</p>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h2>👤 প্রোফাইল</h2>
+ <div class="card">
+  <p>নাম: <span id="username">Guest</span></p>
+  <p>অ্যাপ: Siam Task</p>
+ </div>
+</section>
+
+</div>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">🏠<br>হোম</button>
+ <button onclick="showPage('tasks',this)">📋<br>টাস্ক</button>
+ <button onclick="showPage('wallet',this)">💰<br>ওয়ালেট</button>
+ <button onclick="showPage('invite',this)">🎁<br>আমন্ত্রণ</button>
+ <button onclick="showPage('profile',this)">👤<br>আমি</button>
+</nav>
+
+<script>
+let tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+let points=0;
+let completed=false;
+
+if(tg.initDataUnsafe?.user){
+ document.getElementById('username').textContent=
+ tg.initDataUnsafe.user.first_name || 'User';
+}
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+}
+
+function completeTask(){
+ if(completed)return;
+ completed=true;
+ points+=10;
+ document.getElementById('balance').textContent=points;
+ document.getElementById('homeBalance').textContent=points;
+ document.getElementById('walletBalance').textContent=points;
+ document.getElementById('taskBtn').textContent='সম্পন্ন হয়েছে ✓';
+}
+
+function shareApp(){
+ if(tg.initDataUnsafe?.user){
+  tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/SiamTask2026_bot')+'&text='+encodeURIComponent('Siam Task দেখুন!'));
+ }else{
+  alert('Telegram থেকে অ্যাপটি খুলুন।');
+ }
+}
+</script>
+</body>
+</html>
